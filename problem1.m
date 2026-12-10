@@ -85,23 +85,48 @@ p_fit_alt = exp(q_fit_alt);
 % points and overlay the fitted polynomial and 
 % progressive-stiffening curves
 
+%%%%%%%%%%%%%%%That which is to be plotted%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 poly5 = A * poly5coeff;  %to plot we must first evaluate at all thetas
 prostiff1 = p_fit(1) * u + p_fit(2) * sinh(p_fit(3)*u);
 prostiff2 = p_fit_alt(1) * u + p_fit_alt(2) * sinh(p_fit_alt(3)*u);
 
+%residuals are like error but for noisy data
+res_poly5 = R_meas - poly5;
+res_prostiff1 = R_meas - prostiff1;
+res_prostiff2 = R_meas - prostiff2;
+
+% metrics to tell how good of a fit it is
+SST = sum((R_meas - mean(R_meas)).^2);    %sum of squares total
+
+rmse_poly5 = sqrt(mean(res_poly5.^2)); %root mean squared err
+rmse_prostiff1 = sqrt(mean(res_prostiff1.^2));
+rmse_prostiff2 = sqrt(mean(res_prostiff2.^2));
+
+r2_poly5 = 1 - sum(res_poly5.^2) / SST; %r squared
+r2_prostiff1 = 1 - sum(res_prostiff1.^2) / SST;
+r2_prostiff2 = 1 - sum(res_prostiff2.^2) / SST;
+
+fprintf('Polynomial fit: \nRMSE = %.12f,\nR^2 = %.12f\n\n', rmse_poly5, r2_poly5);
+fprintf('Progressive-stiffening fit 1: \nRMSE = %.12f,\nR^2 = %.12f\n\n', rmse_prostiff1, r2_prostiff1);
+fprintf('Progressive-stiffening fit 2: \nRMSE = %.12f,\nR^2 = %.12f\n', rmse_prostiff2, r2_prostiff2);
+
+%%%%%%%%%%%%%%%Actual Plot%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 tiledlayout(2,1)
 %top plot
 nexttile
+hold on
 scatter(u,R_meas)
 plot(...
     u,poly5,...
     u, prostiff1,...
     u, prostiff2);
+hold off
 
 xlabel('Normalized Pitch, u (rad/rad)')
 ylabel('Restoring Moment (N*m)')
-title('Measured and Fitted Restoring Moments')
+title('Measured Restoring Moment and Curve Fitting Models')
 legend('Measured data',...
     'Fifth-order polynomial',...
     'Progressive-stiffening model 1',...
@@ -109,69 +134,19 @@ legend('Measured data',...
 grid on
 
 % On a separate graph, plot the residuals for both models against
-% the measured pitch angle, 𝜃 (rad). Calculate each residual as the measured restoring moment minus the predicted restoring moment. Report the fitted parameters for each model, compare their RMSE
+% the measured pitch angle, 𝜃 (rad). Calculate each residual as the measured
+% restoring moment minus the predicted restoring moment. Report the fitted
+% parameters for each model, compare their RMSE
 % and R², and describe any systematic patterns in the residuals.
+
+%bottom plot
 nexttile
-plot(
-
-
-
-
-
-
-
-
-
-
-
-
-%alternate draft of 5
-% %% Part 5
-% % Plot measured restoring moments and fitted curves.
-% % Then plot residuals versus theta.
-% 
-% poly5 = A * poly5coeff;
-% prostiff1 = p_fit(1) * u + p_fit(2) * sinh(p_fit(3) * u);
-% prostiff2 = p_fit_alt(1) * u + p_fit_alt(2) * sinh(p_fit_alt(3) * u);
-% 
-% res_poly5 = R_meas - poly5;
-% res_prostiff1 = R_meas - prostiff1;
-% res_prostiff2 = R_meas - prostiff2;
-% 
-% tiledlayout(2,1)
-% 
-% nexttile
-% scatter(u, R_meas, 'filled')
-% hold on
-% plot(u, poly5, 'b-', 'LineWidth', 1.5)
-% plot(u, prostiff1, 'r--', 'LineWidth', 1.5)
-% plot(u, prostiff2, 'g-.', 'LineWidth', 1.5)
-% hold off
-% 
-% xlabel('Normalized Pitch, u')
-% ylabel('Restoring Moment (N*m)')
-% title('Measured and Fitted Restoring Moments')
-% legend('Measured data', ...
-%     'Fifth-order polynomial', ...
-%     'Progressive-stiffening model 1', ...
-%     'Progressive-stiffening model 2', ...
-%     'Location', 'best')
-% grid on
-% 
-% nexttile
-% plot(theta, res_poly5, 'b-', 'LineWidth', 1.5)
-% hold on
-% plot(theta, res_prostiff1, 'r--', 'LineWidth', 1.5)
-% plot(theta, res_prostiff2, 'g-.', 'LineWidth', 1.5)
-% yline(0, 'k:')
-% hold off
-% 
-% xlabel('\theta (rad)')
-% ylabel('Residual (N*m)')
-% title('Residuals vs. Pitch Angle')
-% legend('Polynomial residuals', ...
-%     'Progressive-stiffening residuals 1', ...
-%     'Progressive-stiffening residuals 2', ...
-%     'Zero line', ...
-%     'Location', 'best')
-% grid on
+plot(theta, res_poly5,...
+    theta, res_prostiff1,...
+    theta, res_prostiff2)
+xlabel('Measured Pitch Angle, radians')
+ylabel('Restoring Moment (N*m)')
+title('Restoring Moment Residual by Curve Fitting Model')
+legend('Fifth-order polynomial  residual',...
+    'Progressive-stiffening model 1 residual',...
+    'Progressive-stiffening model 2 residual', 'Location','best')
