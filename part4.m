@@ -2,6 +2,8 @@ function [part4part1ans, part4part2ans, part4part3ans, ...
     part4part3uselater, part4part4ans, part4part4plot, part4part5ans] ...
 = part4(k0, dR)
 
+fprintf("\n\nPart 4:\n\n");
+
 %%Constants
 theta_ref = 0.14;
 I_theta = 0.11;
@@ -24,21 +26,21 @@ K_a2 = q2 * S * c * Cm_alpha;
 k_eff1 = k0 - K_a1;
 k_eff2 = k0 - K_a2;
 
-if k_eff1 > 0
-    fprintf("\n\nk_eff1 is positive\n\n");
-elseif k_eff1 <= 0
-    fprintf("\n\nk_eff1 is not positive\n\n");
-else
-    fprintf("\n\nk_eff1 WHAAAAT\n\n");
-end
-
-if k_eff2 > 0
-    fprintf("\n\nk_eff2 is positive\n\n");
-elseif k_eff2 <= 0
-    fprintf("\n\nk_eff2 is not positive\n\n");
-else
-    fprintf("\n\nk_eff2 WHAAAAT\n\n");
-end
+% if k_eff1 > 0
+%     fprintf("\n\nk_eff1 is positive\n\n");
+% elseif k_eff1 <= 0
+%     fprintf("\n\nk_eff1 is not positive\n\n");
+% else
+%     fprintf("\n\nk_eff1 WHAAAAT\n\n");
+% end
+% 
+% if k_eff2 > 0
+%     fprintf("\n\nk_eff2 is positive\n\n");
+% elseif k_eff2 <= 0
+%     fprintf("\n\nk_eff2 is not positive\n\n");
+% else
+%     fprintf("\n\nk_eff2 WHAAAAT\n\n");
+% end
 
 f_n1 = (sqrt(k_eff1 / I_theta)) / (2*pi);
 f_n2 = (sqrt(k_eff2 / I_theta)) / (2*pi);
