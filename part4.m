@@ -4,7 +4,7 @@ function [part4part1ans, part4part2ans, part4part3ans, ...
 
 fprintf("\n\nPart 4:\n\n");
 
-%%Constants
+%% Constants
 theta_ref = 0.14;
 I_theta = 0.11;
 c_theta = 0.24;
@@ -16,7 +16,7 @@ c = 0.3;
 Cm_alpha = 0.16;
 gust_alpha = @(t) 0.011*sin(2*pi*1.5*t) + 0.075*sin(2*pi*9*t);
 
-%%Part 1
+%% Part 1, just plug into equations amd export answers
 q1 = 0.5 * rho * V1^2;
 q2 = 0.5 * rho * V2^2;
 
@@ -26,28 +26,13 @@ K_a2 = q2 * S * c * Cm_alpha;
 k_eff1 = k0 - K_a1;
 k_eff2 = k0 - K_a2;
 
-% if k_eff1 > 0
-%     fprintf("\n\nk_eff1 is positive\n\n");
-% elseif k_eff1 <= 0
-%     fprintf("\n\nk_eff1 is not positive\n\n");
-% else
-%     fprintf("\n\nk_eff1 WHAAAAT\n\n");
-% end
-% 
-% if k_eff2 > 0
-%     fprintf("\n\nk_eff2 is positive\n\n");
-% elseif k_eff2 <= 0
-%     fprintf("\n\nk_eff2 is not positive\n\n");
-% else
-%     fprintf("\n\nk_eff2 WHAAAAT\n\n");
-% end
 
 f_n1 = (sqrt(k_eff1 / I_theta)) / (2*pi);
 f_n2 = (sqrt(k_eff2 / I_theta)) / (2*pi);
 
 part4part1ans = [q1 q2; K_a1 K_a2; k_eff1 k_eff2; f_n1 f_n2];
 
-%%Part 2
+%% Part 2
 
 %Runs at 20
 f42_1 = @(t,y) [y(2); ...
@@ -58,6 +43,7 @@ sol1_b = ode45(f42_1, [0 10], [0; 0], ...
 g1_a = diff(sol1_a.x);
 g1_b = diff(sol1_b.x);
 
+%Find min, mean, max
 min1_a = min(g1_a); mean1_a = mean(g1_a); max1_a = max(g1_a);
 min1_b = min(g1_b); mean1_b = mean(g1_b); max1_b = max(g1_b);
 
@@ -70,14 +56,16 @@ sol2_b = ode45(f42_2, [0 10], [0; 0], ...
 g2_a = diff(sol2_a.x);
 g2_b = diff(sol2_b.x);
 
+%Find min, mean, max
 min2_a = min(g2_a); mean2_a = mean(g2_a); max2_a = max(g2_a);
 min2_b = min(g2_b); mean2_b = mean(g2_b); max2_b = max(g2_b);
 
+%Export min, mean, max
 part4part2ans = [min1_a mean1_a max1_a; 
                  min1_b mean1_b max1_b; 
                  min2_a mean2_a max2_a; 
                  min2_b mean2_b max2_b];
-%%Part 3
+%% Part 3, find maxDiffs and export
 tt = (0:4999) / 500;
 yD = deval(sol2_a, tt);
 yT = deval(sol2_b, tt);
@@ -90,12 +78,15 @@ thetaT_2 = interp1(sol2_b.x, sol2_b.y(1,:), tt);
 maxDiff2 = max(abs(thetaT_2 - thetaT));
 
 part4part3ans = [maxDiff maxDiff2];
+
+%Will need these values for Part 5
 part4part3uselater = [tt(:) thetaT(:)];
 
-%%Part 4
+%% Part 4
 t4 = linspace(0, 10, 100000);
 theta_lim = 0.055;
 
+%Find margins
 th1 = deval(sol1_b, t4, 1);
 [pk1, idx1] = max(abs(th1));
 tpk1 = t4(idx1);
@@ -106,6 +97,7 @@ th2 = deval(sol2_b, t4, 1);
 tpk2 = t4(idx2);
 margin2 = theta_lim - pk2;
 
+%Display what meets the margin criteria
 if margin1 >= 0 && margin2 >= 0
     fprintf("\n\nBoth 20 and 30 meet the  limit.\n\n");
 elseif margin1 >= 0
@@ -119,16 +111,14 @@ end
 part4part4ans = [V1 pk1 tpk1 margin1;
                  V2 pk2 tpk2 margin2];
 
-%Plot:
-%Plot 1, t4 vs ret41
-%Plot 2, t4 vs ret42 and t4 vs ret43
+%create variables to plot
 ret41 = gust_alpha(t4);
 ret42 = deval(sol1_b, t4, 1);
 ret43 = deval(sol2_b, t4, 1);
 
 part4part4plot = [t4(:) ret41(:) ret42(:) ret43(:)];
 
-%%Part 5
+%% Part 5, find k_tan's and display if the exceed theta_Ref
 if pk1 <= theta_ref
     ktan1 = dR(pk1);
 else
