@@ -1,7 +1,7 @@
 function [part5part3ans, part5part4plot, part5part5plot, part5part6ans] = part5(t, thetaT)
 
+fprintf("\n\nPart 5:\n\n");
 %%Constants
-nu_1 = 1.5;
 nu_2 = 9;
 err_lim = 5;
 ndouble_master = 5000;
