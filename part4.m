@@ -2,6 +2,11 @@ function [part4part1ans, part4part2ans, part4part3ans, ...
     part4part3uselater, part4part4ans, part4part4plot, part4part5ans] ...
 = part4(k0, dR)
 
+%For whatever reason, I got it in my head that we had to do everything as
+%a function and drive and plot in run_all, so enjoy the hellhole of me
+%shuttling a bunch of different arrays between the driver and the function
+%    :)
+
 fprintf("\n\nPart 4:\n\n");
 
 %% Constants
