@@ -24,7 +24,7 @@ R_meas = Array(:, 2);
 theta_ref = 0.14;       %rads
 u = theta./theta_ref;   %dimensionless
 
-%% Part 2
+% Part 2
 % Fit a fifth-order odd polynomial using the columns u, u³, and u⁵ in a linear least-squares system.
 % Use MATLAB's backslash operator.
 % R(theta) = a1u + a3u^3 + a5u^5
@@ -32,7 +32,7 @@ u = theta./theta_ref;   %dimensionless
 A = [u, u.^3, u.^5];            
 poly5coeff = A \ R_meas;      %coefficients of polynomial model
 
-%% Part 3
+% Part 3
 % Fit the progressive-stiffening model. Use the scaled pitch angle 𝑢 = 𝜃/𝜃ref, and fit the
 %following model.
 % 𝑅(𝜃) = 𝐴𝑢 + 𝐵𝑠𝑖𝑛ℎ(𝐷𝑢)
@@ -43,7 +43,7 @@ obj = @(q) sum((R_meas - model(exp(q))).^2);
 [q_fit, SSE] = fminsearch(obj, log(p0));
 p_fit = exp(q_fit);                   % Fitted values of [A, B, D]
 
-%% Part 4
+% Part 4
 % Repeat the fit using [2.0, 0.25, 3.0] as the starting guess.
 % Report the fitted values of A, B, and D and
 % the final sum of squared errors (SSE) for each run. 
@@ -71,7 +71,7 @@ p_fit_alt = exp(q_fit_alt);
 % fprintf('With SSE: \n%.12g\n', SSE_alt)
 
 
-%% Part 5
+% Part 5
 % on one graph, plot the measured restoring moments as 
 % points and overlay the fitted polynomial and 
 % progressive-stiffening curves
@@ -102,6 +102,8 @@ fprintf('\n\nPart 1: Fit metrics for the restoring-moment models (RMSE in N*m, R
 fprintf('Polynomial fit: \nRMSE = %.12f,\nR^2 = %.12f\n\n', rmse_poly5, r2_poly5);
 fprintf('Progressive-stiffening fit 1: \nRMSE = %.12f,\nR^2 = %.12f\n\n', rmse_prostiff1, r2_prostiff1);
 fprintf('Progressive-stiffening fit 2: \nRMSE = %.12f,\nR^2 = %.12f\n\n', rmse_prostiff2, r2_prostiff2);
+
+
 
 %%%%%%%%%%%%%%%Actual Plot%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -188,7 +190,6 @@ legend('Analytical', 'N = 10', 'N = 20', 'N = 40', 'N = 80', 'N = 160', 'Locatio
 % Step 5: Estimate Order
 slope_p2 = polyfit(log(hV), log(max_error), 1);
 fprintf('\n\nPart 2, Table 1: Finite-difference tangent stiffness error vs. grid size\n');
-fprintf('(N = nodes, h and Loc_rad in rad, MaxErr and k0_num in N*m/rad)\n');
 disp(table(NL', hV, max_error, err_locat, k0_numerical, 'VariableNames', {'N','h','MaxErr','Loc_rad','k0_num'}));
 fprintf('\nPart 2: Observed order of accuracy and small-angle stiffness\n');
 fprintf('Observed order: %.4f | k0_numerical(160): %.6f | k0_analytical: %.6f N*m/rad\n\n', slope_p2(1), k0_numerical(end), k0_analytical);
@@ -229,8 +230,7 @@ for i = 1:5
 end
 
 % Step 4: Plot of Energy vs N & Table
-fprintf('\n\nPart 3, Table 1: Elastic energy at theta = 0.140 rad from the trapezoidal and Simpson''s rules vs. grid size\n');
-fprintf('(N = nodes, h in rad, energies and errors in J)\n');
+fprintf('\n\nPart 3, Table 1: Elastic energy at theta = 0.140\n');
 disp(table(NL', hV, Trapezoidal_E, Simpsons_E, Trapezoidal_Error, Simpsons_Error, ...
     'VariableNames', {'N','h','E_trap','E_simp','Err_trap','Err_simp'}));
 
@@ -291,31 +291,27 @@ legend('20 m/s', '30 m/s');
 a = p4p1';
 
 T1 = table([20; 30], a(:,1), a(:,2), a(:,3), a(:,4), p4p4(:,2), p4p4(:,3), p4p4(:,4), ...
-    'VariableNames', {'V', 'q', 'Ka', 'keff', 'fn', ...
-    'PeakPitch', 'TimeOfPeak', 'Margin'});
-fprintf("\n\nPart 4, Table 1: Aerodynamic quantities, peak pitch, and margin at each tunnel speed\n");
-fprintf("(V in m/s, q in Pa, Ka and keff in N*m/rad, fn in Hz, PeakPitch and Margin in rad, TimeOfPeak in s)\n");
+    'VariableNames', {'V', 'q', 'Ka', 'keff', 'Natural Frequency', ...
+    'Peak Pitch', 'Time Of Peak Pitch', 'Margin'});
+fprintf("\n\nPart 4, Table 1: Aerodynamic quantities, peak pitch, and margin for each speed\n");
 disp(T1);
 
 T2 = table([20; 20; 30; 30], ["default"; "tight"; "default"; "tight"], ...
     p4p2(:,1), p4p2(:,2), p4p2(:,3), ...
     'VariableNames', {'V', 'Tolerance', 'MinStep', 'MeanStep', 'MaxStep'});
-fprintf("\n\nPart 4, Table 2: ode45 step sizes (from consecutive entries of sol.x) for each speed and tolerance setting\n");
-fprintf("(V in m/s, MinStep, MeanStep and MaxStep in s)\n");
+fprintf("\n\nPart 4, Table 2: ode45 step sizes\n");
 disp(T2);
 
 T3 = table(p4p3(1), p4p3(2), ...
-    'VariableNames', {'MaxDiff_default_vs_tight_rad', 'MaxDiff_interp1_vs_deval_rad'});
-fprintf("\n\nPart 4, Table 3: Maximum absolute pitch differences at 30 m/s (rad)\n");
-fprintf("(default vs. tight tolerance, both with deval; interp1 vs. tight-tolerance deval)\n");
+    'VariableNames', {'MaxDiff (default)', 'MaxDiff (interp1)'});
+fprintf("\n\nPart 4, Table 3: Maximum pitch differences at 30 m/s\n");
 disp(T3);
 
 T4 = table([20; 30], p4p4(:,2), p4p5ans', [k0_analytical; k0_analytical], ...
     100 * (p4p5ans' - k0_analytical) / k0_analytical, ...
-    'VariableNames', {'V', 'PeakPitch', 'ktan_at_peak', ...
-    'k0', 'PercentAboveK0'});
-fprintf("\n\nPart 4, Table 4: Fitted tangent stiffness at the peak pitch compared with k0\n");
-fprintf("(V in m/s, PeakPitch in rad, ktan_at_peak and k0 in N*m/rad, PercentAboveK0 in percent)\n");
+    'VariableNames', {'V', 'Peak Pitch', 'k_tan at peak', ...
+    'k0', 'Percent Above k0'});
+fprintf("\n\nPart 4, Table 4: Comparson of fitted tangent stiffness with k0\n");
 disp(T4);
 
 
@@ -408,8 +404,7 @@ title("Reconstruction for every 5 points (1000 total)");
 
 T5 = table(["Master"; "Every 100th"; "Every 20th"; "Every 5th"], ...
     p5p3(:,1), p5p3(:,3), p5p3(:,4), p5p3(:,5), [NaN; p5p6(:,3)], ...
-    'VariableNames', {'Case', 'TwoN', 'dt_s', 'fs_Hz', 'HighestFreq_Hz', 'nRMSE_percent'});
-fprintf("\n\nPart 5, Table 1: Sampling summary for the master signal and the three downsampled signals\n");
-fprintf("(TwoN = number of samples, dt_s in s, fs_Hz and HighestFreq_Hz in Hz, nRMSE_percent in percent; the master is the reference, so its error is NaN)\n");
+    'VariableNames', {'Case', 'Number of Points', 'dt', 'Sampling Frequency', 'Highest Frequency', 'RMS Error'});
+fprintf("\n\nPart 5, Table 1: Part 5 Summary Table\n");
 disp(T5);
 fprintf("\n");
