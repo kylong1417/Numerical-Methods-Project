@@ -262,8 +262,11 @@ title('Error Convergence');
 legend('Trapezoidal', 'Simpson');
 
 %% Part 4
+%Call part4 function with neccessary inputs
 [p4p1, p4p2, p4p3, p4p3later, p4p4, p4p4plot, p4p5ans] = part4(k0_analytical, dR_analytical);
 
+
+%Pull variables from return vectors to make plot
 t4 = p4p4plot(:,1);
 gust = p4p4plot(:,2);
 th20 = p4p4plot(:,3);
@@ -271,25 +274,28 @@ th30 = p4p4plot(:,4);
 
 figure;
 
-% Panel 1
+%First graph
 subplot(2,1,1);
 plot(t4, gust, 'k-', 'LineWidth', 1.2);
 grid on;
 ylabel('\alpha_g (rad)');
 title('Prescribed Gust Angle');
 
-% Panel 2
+%Second graph
 subplot(2,1,2);
 plot(t4, th20, 'b-'); hold on
 plot(t4, th30, 'r-');
 grid on;
 xlabel('t (s)');
 ylabel('\theta (rad)');
-title('Pitch Response, Tight Tolerances');
+title('Pitch Responses for Each Speed');
 legend('20 m/s', '30 m/s');
 
+
+%Switch p4p1 to a match dimensions with p4p4
 a = p4p1';
 
+%Output tables
 T1 = table([20; 30], a(:,1), a(:,2), a(:,3), a(:,4), p4p4(:,2), p4p4(:,3), p4p4(:,4), ...
     'VariableNames', {'V', 'q', 'Ka', 'keff', 'Natural Frequency', ...
     'Peak Pitch', 'Time Of Peak Pitch', 'Margin'});
@@ -316,57 +322,67 @@ disp(T4);
 
 
 %% Part 5
+
+%Pull relevent numbers and call part5 function
 t = p4p3later(1:5000);
 thetaT = p4p3later(5001:10000);
 [p5p3, p5p4plot, p5p5plot, p5p6] = part5(t, thetaT);
 
+%Big stem plot
 figure;
-% Master (5000 pts, 500 Hz)
+% Master
 h1 = stem(-(1:length(p5p4plot{1,2})), p5p4plot{1,2}, '--rs', 'MarkerSize', 10); 
 hold on
 stem(0:length(p5p4plot{1,4})-1, p5p4plot{1,4}, '--rs', 'MarkerSize', 10);
-%Dominant at k = +-15
-
-% Every 100th (2N = 50, 5 Hz)
+% Every 100th
 h2 = stem(-(1:length(p5p4plot{2,2})), p5p4plot{2,2}, '--bo'); 
 stem(0:length(p5p4plot{2,4})-1, p5p4plot{2,4}, '--bo');
-% Dominant at k = +-15
-
-% Every 20th (2N = 250, 25 Hz)
+% Every 20th
 h3 = stem(-(1:length(p5p4plot{3,2})), p5p4plot{3,2}, '--g^'); 
 stem(0:length(p5p4plot{3,4})-1, p5p4plot{3,4}, '--g^');
-%Dominant at k = +-15
-
 % Every 5
 h4 = stem(-(1:length(p5p4plot{4,2})), p5p4plot{4,2}, '--kd'); 
 stem(0:length(p5p4plot{4,4})-1, p5p4plot{4,4}, '--kd');
-%Dominant at k = +-15
 
+%Formatting for big stem plot
 xlim([-100 100]); ylim([-0.045 0.01]); 
 grid on;
 xlabel('<-- A_k          k          B_k -->');
-title('Coefficient Comparison');
+title('Fourier Series Coefficient Comparison');
 legend([h1 h2 h3 h4], 'Master (5000 points)', 'Every 100 (50 points)', ...
     'Every 20 (250 points)', 'Every 5 (1000 points)');
 
+% Zoomed views
 figure;
 
-% Master
+%k=90
 subplot(1,2,1);
-stem(-(85:95), p5p4plot{1,2}(85:95), '--rs'); 
-grid on;
-ylabel('A_k (rad)'); 
-title('Master, zoomed on k = 90');
+stem(-(85:95), p5p4plot{1,2}(85:95), '--rs');
+hold on;
+stem(-(85:95), p5p4plot{3,2}(85:95), '--g^');
+stem(-(85:95), p5p4plot{4,2}(85:95), '--kd');
 
+grid on;
+ylabel('A_k (rad)');
+xlabel('<-- A_k          k');
+title('Zoomed on k = 90 (9 Hz)');
+legend('Master', 'Every 20', 'Every 5');
+
+
+%k=10
 subplot(1,2,2);
-stem(-(5:16), p5p4plot{1,2}(5:16), 'rs'); 
-hold on
-stem(-(5:16), p5p4plot{2,2}(5:16), 'bo'); 
-grid on;
-xlabel('<-- A_k          k'); title('Zoomed on k = 10');
-legend('Master', 'Every 100');
+stem(-(5:16), p5p4plot{1,2}(5:16), '--rs');
+hold on;
+stem(-(5:16), p5p4plot{2,2}(5:16), '--bo');
+stem(-(5:16), p5p4plot{3,2}(5:16), '--g^');
+stem(-(5:16), p5p4plot{4,2}(5:16), '--kd');
 
-%Reconstruction
+grid on;
+xlabel('<-- A_k          k');
+title('Zoomed on k = 10 (1.5 Hz)');
+legend('Master', 'Every 100', 'Every 20', 'Every 5');
+
+%Reconstructions
 %step=100
 figure;
 plot(p5p5plot(:,1), p5p5plot(:,2), '-k'); 
@@ -402,6 +418,7 @@ xlabel('t (s)'); ylabel('\theta (rad)');
 legend('Master', 'Reconstruction', 'Retained samples');
 title("Reconstruction for every 5 points (1000 total)");
 
+%Part 5 summary table
 T5 = table(["Master"; "Every 100th"; "Every 20th"; "Every 5th"], ...
     p5p3(:,1), p5p3(:,3), p5p3(:,4), p5p3(:,5), [NaN; p5p6(:,3)], ...
     'VariableNames', {'Case', 'Number of Points', 'dt', 'Sampling Frequency', 'Highest Frequency', 'RMS Error'});
